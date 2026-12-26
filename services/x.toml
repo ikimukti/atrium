@@ -1,0 +1,10 @@
+id = "x"
+name = "X"
+color = "#000000"
+url = "https://x.com/"
+user_agent = "webkit"
+internal_hosts = ["x.com", "*.x.com", "*.twitter.com", "*.twimg.com"]
+allow_media = true
+
+[unread]
+title_regex = '^\((\d+)\)'

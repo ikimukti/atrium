@@ -1,0 +1,10 @@
+id = "messenger"
+name = "Messenger"
+color = "#0084FF"
+url = "https://www.messenger.com/"
+user_agent = "webkit"
+internal_hosts = ["*.messenger.com", "*.facebook.com", "*.fbcdn.net"]
+allow_media = true
+
+[unread]
+title_regex = '^\((\d+)\)'

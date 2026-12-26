@@ -1,0 +1,7 @@
+id = "tiktok"
+name = "TikTok"
+color = "#000000"
+url = "https://www.tiktok.com/"
+user_agent = "webkit"
+internal_hosts = ["*.tiktok.com", "*.tiktokv.com", "*.tiktokcdn.com"]
+allow_media = true

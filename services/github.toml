@@ -1,0 +1,7 @@
+id = "github"
+name = "GitHub"
+color = "#181717"
+url = "https://github.com/"
+user_agent = "webkit"
+internal_hosts = ["github.com", "*.github.com", "*.githubusercontent.com"]
+allow_media = true

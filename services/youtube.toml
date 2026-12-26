@@ -1,0 +1,10 @@
+id = "youtube"
+name = "YouTube"
+color = "#FF0000"
+url = "https://www.youtube.com/"
+user_agent = "webkit"
+internal_hosts = ["*.youtube.com", "*.google.com", "*.googlevideo.com", "*.ytimg.com"]
+allow_media = true
+
+[unread]
+title_regex = '^\((\d+)\)'

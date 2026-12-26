@@ -52,6 +52,34 @@ const BUILTIN_TOML: &[(&str, &str)] = &[
     ),
     ("teams", include_str!("../../../../services/teams.toml")),
     ("bluesky", include_str!("../../../../services/bluesky.toml")),
+    (
+        "instagram",
+        include_str!("../../../../services/instagram.toml"),
+    ),
+    (
+        "threads",
+        include_str!("../../../../services/threads.toml"),
+    ),
+    (
+        "telegram",
+        include_str!("../../../../services/telegram.toml"),
+    ),
+    ("tiktok", include_str!("../../../../services/tiktok.toml")),
+    ("x", include_str!("../../../../services/x.toml")),
+    (
+        "facebook",
+        include_str!("../../../../services/facebook.toml"),
+    ),
+    (
+        "messenger",
+        include_str!("../../../../services/messenger.toml"),
+    ),
+    (
+        "youtube",
+        include_str!("../../../../services/youtube.toml"),
+    ),
+    ("gmail", include_str!("../../../../services/gmail.toml")),
+    ("github", include_str!("../../../../services/github.toml")),
 ];
 
 #[derive(Debug, Clone, PartialEq)]

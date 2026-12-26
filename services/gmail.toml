@@ -1,0 +1,10 @@
+id = "gmail"
+name = "Gmail"
+color = "#EA4335"
+url = "https://mail.google.com/"
+user_agent = "webkit"
+internal_hosts = ["mail.google.com", "*.google.com", "*.googleusercontent.com"]
+allow_media = true
+
+[unread]
+title_regex = '^\((\d+)\)'

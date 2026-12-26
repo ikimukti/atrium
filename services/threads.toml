@@ -1,0 +1,7 @@
+id = "threads"
+name = "Threads"
+color = "#000000"
+url = "https://www.threads.com/"
+user_agent = "webkit"
+internal_hosts = ["*.threads.com", "*.threads.net", "*.instagram.com", "*.fbcdn.net"]
+allow_media = true

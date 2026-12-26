@@ -1,0 +1,10 @@
+id = "telegram"
+name = "Telegram"
+color = "#26A5E4"
+url = "https://web.telegram.org/"
+user_agent = "webkit"
+internal_hosts = ["web.telegram.org", "*.telegram.org", "*.t.me"]
+allow_media = true
+
+[unread]
+title_regex = '^\((\d+)\)'
