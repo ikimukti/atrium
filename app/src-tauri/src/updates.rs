@@ -23,6 +23,10 @@ pub(crate) fn register(
     log: LogSink,
     dev_release_dir: Option<PathBuf>,
 ) -> tauri::Result<()> {
+    // FORK AMAN IKIMUKTI: self-update dimatikan, update hanya manual dari fork sendiri.
+    let _ = (app, data_dir, log, dev_release_dir);
+    return Ok(());
+    #[allow(unreachable_code)]
     let plugin = Builder::new(identity(), GitHubRepo::new("dfuchss", "atrium"))
         .data_dir(data_dir.to_path_buf())
         .dev_release_dir(dev_release_dir)

@@ -22,7 +22,7 @@ use leptos::prelude::*;
 use protocol::{
     CMD_UI_COMMAND, EVENT_SNAPSHOT, OperatingSystem, SCRIPT_DIALOG_QUERY, Snapshot, UiCommand,
 };
-use tauri_self_update_leptos::{provide_offline_update_status, provide_update_status};
+use tauri_self_update_leptos::provide_offline_update_status;
 
 use crate::commands::{Dispatch, send_command};
 use crate::query::query_param;
@@ -100,7 +100,7 @@ fn App() -> impl IntoView {
     if query::is_demo() {
         provide_offline_update_status();
     } else {
-        provide_update_status();
+        provide_offline_update_status(); // FORK AMAN IKIMUKTI
     }
 
     let on_key = window_event_listener(leptos::ev::keydown, move |event| {

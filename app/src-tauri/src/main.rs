@@ -358,9 +358,8 @@ fn builder_with_plugins(dev: &DevHooks) -> tauri::Builder<Wry> {
 fn main() {
     host_tauri::clean_launch_environment();
     // Started as the update helper (see `helper`): swap the bundle, never open a window.
-    if let Some(exit_code) = helper::run_if_requested(&updates::identity()) {
-        std::process::exit(exit_code);
-    }
+    // FORK AMAN IKIMUKTI: swap helper self-update tidak dijalankan.
+    let _ = &helper::run_if_requested;
     let dev = DevHooks::from_env();
     let context = tauri::generate_context!();
     host_tauri::set_app_id(&context.config().identifier);

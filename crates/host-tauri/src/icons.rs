@@ -13,6 +13,10 @@ const TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Downloads the Simple Icons glyph `slug` (white SVG).
 pub(crate) fn download_simple_icon(slug: &str) -> SimpleIconResult {
+    // FORK AMAN IKIMUKTI: jangan hubungi cdn.simpleicons.org (bocor IP + layanan).
+    let _ = slug;
+    return SimpleIconResult::NotFound;
+    #[allow(unreachable_code)]
     match download_icon(&simple_icon_url(slug)) {
         Ok(data_url) => SimpleIconResult::Found(data_url),
         Err(ureq::Error::StatusCode(404)) => SimpleIconResult::NotFound,
