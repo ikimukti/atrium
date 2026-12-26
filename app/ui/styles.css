@@ -196,3 +196,28 @@ body:has(.script-dialog) { background: var(--panel); }
 .script-dialog .check { user-select: none; }
 .script-dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .script-dialog .actions .btn { min-width: 80px; }
+
+/* Fork ikimukti: Settings responsif, tidak overflow horizontal di jendela sempit. */
+.content { overflow-x: hidden; }
+.seg, .btn-group { flex-wrap: wrap; max-width: 100%; }
+@media (max-width: 900px) {
+  .tabs { width: 150px; padding: 16px 8px 12px; }
+  .content { padding: 18px 18px 32px; }
+  .frow { grid-template-columns: 130px minmax(0, 1fr); column-gap: 12px; }
+}
+@media (max-width: 680px) {
+  .tabs { width: 118px; padding: 14px 6px 10px; }
+  .tabs h1 { font-size: 16px; padding: 0 6px 10px; }
+  .tab { padding: 6px 7px; font-size: 12px; }
+  .content { padding: 14px 12px 28px; }
+  .row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .row > .btn, .row > .btn-group, .row > .seg, .row > select, .row > input { align-self: flex-start; max-width: 100%; }
+  .names, .hint, .note, .sub { max-width: 100%; overflow-wrap: anywhere; }
+  .frow { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .flabel { text-align: left; font-weight: 600; }
+  .fctl, .fctl .hint { width: 100%; }
+  .fctl input[type=text], .fctl input[type=url], .fctl select, .fctl textarea { max-width: 100%; }
+  .fctl select.indented { margin-left: 0; max-width: 100%; }
+  .form { padding: 4px 10px; }
+  .about-head { flex-wrap: wrap; }
+}
