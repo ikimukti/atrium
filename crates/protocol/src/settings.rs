@@ -42,9 +42,10 @@ impl IconSize {
 #[serde(rename_all = "lowercase")]
 pub enum Theme {
     /// Follow the system appearance: macOS, or the desktop's colour scheme on Linux.
-    #[default]
     Auto,
     Light,
+    /// Fork ikimukti: dark by default (Auto starts light on Linux, tao#1378).
+    #[default]
     Dark,
 }
 
@@ -110,7 +111,7 @@ impl Default for AppSettings {
             icon_size: IconSize::Small,
             badge_style: BadgeStyle::Count,
             hibernate_after_min: None,
-            theme: Theme::Auto,
+            theme: Theme::Dark,
             ask_download_location: false,
         }
     }

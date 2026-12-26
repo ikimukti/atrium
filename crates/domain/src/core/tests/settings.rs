@@ -308,10 +308,10 @@ fn theme_effects(effects: &[Effect]) -> Vec<Theme> {
 }
 
 #[test]
-fn theme_defaults_to_auto_and_is_applied_at_start() {
-    assert_eq!(AppSettings::default().theme, Theme::Auto);
+fn theme_defaults_to_dark_and_is_applied_at_start() {
+    assert_eq!(AppSettings::default().theme, Theme::Dark);
     let (_, effects) = started(vec![]);
-    assert_eq!(theme_effects(&effects), vec![Theme::Auto]);
+    assert_eq!(theme_effects(&effects), vec![Theme::Dark]);
 }
 
 #[test]
@@ -332,14 +332,14 @@ fn persisted_theme_is_applied_at_start() {
 fn changing_the_theme_applies_it_once_and_other_updates_do_not() {
     let (mut core, _) = started(vec![]);
     let dark = AppSettings {
-        theme: Theme::Dark,
+        theme: Theme::Light,
         ..AppSettings::default()
     };
     let effects = core.handle(Input::Ui(UiCommand::UpdateSettings {
         settings: dark.clone(),
     }));
-    assert_eq!(theme_effects(&effects), vec![Theme::Dark]);
-    assert_eq!(last_snapshot(&effects).settings.theme, Theme::Dark);
+    assert_eq!(theme_effects(&effects), vec![Theme::Light]);
+    assert_eq!(last_snapshot(&effects).settings.theme, Theme::Light);
     let effects = core.handle(Input::Ui(UiCommand::UpdateSettings {
         settings: AppSettings { dnd: true, ..dark },
     }));
