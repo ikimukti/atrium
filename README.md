@@ -47,6 +47,23 @@ Download the file for your machine from the [latest release](https://github.com/
 
 Atrium updates itself from Settings → About. The changes of every version are in the [changelog](CHANGELOG.md).
 
+## Fork ikimukti: update manual yang aman
+
+Di fork ini self-update penulis **dimatikan**: aplikasi tidak pernah mengunduh atau
+mengganti executable sendiri, dan tidak menghubungi server penulis. Update hanya
+manual dari fork sendiri, dengan review sebelum build:
+
+```bash
+scripts/cek-update-fork.sh                 # hanya memberi tahu, tidak mengunduh apa pun
+git fetch origin
+git log --oneline HEAD..origin/fork-aman-ikimukti   # review perubahan dulu
+git pull --ff-only origin fork-aman-ikimukti         # setelah yakin
+cargo tauri build --no-bundle                        # build sendiri di mesin sendiri
+```
+
+Mengambil perubahan upstream (dfuchss/atrium) juga manual: fetch upstream, review
+diff-nya, merge ke branch fork, lalu build ulang. Tidak ada update otomatis.
+
 ## Documentation
 
 The [wiki](https://github.com/dfuchss/atrium/wiki) has the [usage and settings](https://github.com/dfuchss/atrium/wiki/Usage), the [service definitions](https://github.com/dfuchss/atrium/wiki/Service-Definitions), [privacy and security](https://github.com/dfuchss/atrium/wiki/Privacy-and-Security), the [known limitations](https://github.com/dfuchss/atrium/wiki/Known-Limitations) and, per platform, the data locations and platform notes. To build Atrium yourself or to contribute, see [DEVELOPMENT.md](DEVELOPMENT.md).
