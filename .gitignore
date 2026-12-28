@@ -7,3 +7,7 @@ app/src-tauri/gen/
 .serena/
 graphify-out/
 CLAUDE.md
+.env
+.env.*
+!.env.example
+*.log

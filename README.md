@@ -1,3 +1,8 @@
+> **Fork notice:** this repository (`ikimukti/atrium`) is a fork of
+> [dfuchss/atrium](https://github.com/dfuchss/atrium). The download and wiki
+> links below point to the upstream project; fork-specific notes live in
+> `AGENTS.md`, and fork-specific issues belong in this repository.
+
 <p align="center">
   <img src="app/src-tauri/icons/src/atrium.svg" width="128" alt="Atrium logo">
 </p>
