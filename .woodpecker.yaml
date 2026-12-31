@@ -1,0 +1,19 @@
+# CI for this fork (ikimukti/atrium) on Woodpecker (ci.dijoki.in).
+# GitHub Actions is disabled on the fork; the upstream workflow files are kept
+# untouched for syncing with dfuchss/atrium.
+# Scope: the pure crates only. The full scripts/check.sh also builds the
+# Leptos UI with Trunk and compiles the Tauri app, which needs Trunk plus
+# GTK/WebKitGTK dev packages; that parity is tracked in the audit issue.
+when:
+  - event: [push, pull_request]
+    branch: main
+
+steps:
+  - name: fmt-clippy-test-pure-crates
+    # Official Rust image; rustup honours rust-toolchain.toml (pinned channel
+    # plus clippy/rustfmt components) on first cargo invocation.
+    image: rust:1-bookworm
+    commands:
+      - cargo fmt --all --check
+      - cargo clippy -p protocol -p domain -p store-fs -p fs-util --all-targets --locked -- -D warnings
+      - cargo test -p protocol -p domain -p store-fs -p fs-util --locked
