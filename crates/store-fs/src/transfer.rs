@@ -81,11 +81,32 @@ pub fn import(
     if scope == TransferScope::Full && !load(store)?.accounts.is_empty() {
         return Err("a full import needs an Atrium without accounts. Remove the accounts first, or import the settings only.".into());
     }
-    let skipped = file
+    // Imported definitions are untrusted input (issue #4): a `poll`
+    // expression is JavaScript evaluated in the logged-in service page, and
+    // `custom_css` is injected into it. Strip both on import and say so;
+    // the user can re-add them deliberately after reviewing the file.
+    let mut accounts = file.accounts;
+    let mut warnings: Vec<String> = Vec::new();
+    for account in &mut accounts.accounts {
+        if account.settings.custom_css.take().is_some() {
+            warnings.push(format!(
+                "{}: custom_css removed on import (review and re-add it deliberately)",
+                account.settings.label
+            ));
+        }
+    }
+    let mut skipped: Vec<String> = file
         .service_files
         .iter()
         .filter_map(|file| {
-            match services::save_service_file(services_dir, &file.name, &file.text, true) {
+            let (text, stripped) = strip_poll(&file.text);
+            if stripped {
+                warnings.push(format!(
+                    "{}: poll JavaScript removed on import (review and re-add it deliberately)",
+                    file.name
+                ));
+            }
+            match services::save_service_file(services_dir, &file.name, &text, true) {
                 Ok(problems) => problems
                     .first()
                     .map(|problem| format!("{}: {}", file.name, problem.message)),
@@ -93,12 +114,40 @@ pub fn import(
             }
         })
         .collect();
-    Ok((file.accounts, skipped))
+    skipped.extend(warnings);
+    Ok((accounts, skipped))
 }
 
 /// Reads without setting a corrupt accounts file aside, which only the start does.
 fn load(store: &FsStore) -> Result<Persisted, String> {
     store.read().map_err(|error| error.to_string())
+}
+
+/// Removes the `poll = ...` line of the `[unread]` table from a service
+/// definition; returns the text and whether anything was stripped. A
+/// multi-line poll value leaves invalid TOML behind, which the save
+/// validation then refuses — fail-safe, never silently executed.
+fn strip_poll(text: &str) -> (String, bool) {
+    let mut in_unread = false;
+    let mut stripped = false;
+    let mut out = String::with_capacity(text.len());
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('[') {
+            in_unread = trimmed == "[unread]";
+        }
+        let is_poll = in_unread
+            && trimmed
+                .strip_prefix("poll")
+                .is_some_and(|rest| rest.trim_start().starts_with('='));
+        if is_poll {
+            stripped = true;
+            continue;
+        }
+        out.push_str(line);
+        out.push('\n');
+    }
+    (out, stripped)
 }
 
 fn parse(json: &str) -> Result<ExportFile, String> {
@@ -209,6 +258,17 @@ mod tests {
         let (_dir, path) = export(TransferScope::Full);
         let mode = std::fs::metadata(&path).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, ACCOUNTS_FILE_MODE);
+    }
+
+    #[test]
+    fn strip_poll_removes_only_unread_poll() {
+        let text = "id = \"x\"\n[unread]\ntitle_regex = \"^a\"\npoll = \"evil()\"\n";
+        let (out, stripped) = strip_poll(text);
+        assert!(stripped);
+        assert!(!out.contains("evil"));
+        assert!(out.contains("title_regex"));
+        let (out, stripped) = strip_poll(SERVICE);
+        assert!(!stripped && out.contains("chat.example.org"));
     }
 
     #[test]

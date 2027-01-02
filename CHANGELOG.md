@@ -9,6 +9,12 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+### Fixed
+
+#### All platforms
+
+- Logs no longer contain URL path segments (tokens in reset/invite links), page-triggered log lines are rate-limited, notifications are only granted on a service's own hosts and never while muted, non-media permissions are denied, and importing a definition strips its poll JavaScript and custom CSS until reviewed
+
 ## 0.8.0
 
 On Linux, the settings, the dialog to add a service and the services open again, and the sidebar and the shown service follow the window when it is resized. The in-app updater now comes from a shared library and updates Atrium as before.

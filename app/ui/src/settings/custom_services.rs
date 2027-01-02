@@ -246,7 +246,7 @@ fn CustomServiceFields(draft: CustomServiceDraft) -> impl IntoView {
         <Row label="Name">
             <TextField value=draft.name plain=true />
         </Row>
-        <Row label="URL" hint="Use {instance} for the part that differs per account, e.g. the server host of a self-hosted service (https://{instance}/) or a workspace subdomain. Each account then asks for it.">
+        <Row label="URL" hint="Use {instance} for the part that differs per account, e.g. the server host of a self-hosted service (https://{instance}/) or a workspace subdomain. Each account then asks for it. Prefer https: an http:// service sends logins and messages unencrypted.">
             <TextField value=draft.url kind="url" class="wide" placeholder="https://example.com/" />
         </Row>
         <Row label="Color">

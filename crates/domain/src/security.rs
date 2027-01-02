@@ -88,12 +88,12 @@ pub fn new_window_route<S>(
     }
 }
 
-/// Longest URL path kept by [`redact_url`], in characters.
-const REDACTED_PATH_MAX_CHARS: usize = 200;
-
-/// URL as written to the log: `scheme://host[:port]/path`, without user info, query and
-/// fragment (they carry tokens, search terms and message ids). URLs without a host (`mailto:`,
-/// `data:`, `blob:`) keep only their scheme; unparsable input is not echoed at all.
+/// URL as written to the log: `scheme://host[:port]/` plus, for a non-root
+/// path, an ellipsis and a short file extension when present. User info,
+/// query, fragment AND path segments are dropped: reset/invite/download
+/// tokens live in path segments too, and the log is mirrored to stdout
+/// (issue #16). URLs without a host (`mailto:`, `data:`, `blob:`) keep only
+/// their scheme; unparsable input is not echoed at all.
 pub fn redact_url(raw: &str) -> String {
     let Ok(url) = url::Url::parse(raw.trim()) else {
         return "<invalid URL>".into();
@@ -102,8 +102,22 @@ pub fn redact_url(raw: &str) -> String {
         return format!("{}:", url.scheme());
     };
     let port = url.port().map_or_default(|port| format!(":{port}"));
-    let path: String = url.path().chars().take(REDACTED_PATH_MAX_CHARS).collect();
-    format!("{}://{host}{port}{path}", url.scheme())
+    let path = url.path();
+    if path.is_empty() || path == "/" {
+        return format!("{}://{host}{port}/", url.scheme());
+    }
+    // Keep only a short alphanumeric extension (download logs stay useful:
+    // ".pdf" yes, a token segment never).
+    let extension = path
+        .rsplit('/')
+        .next()
+        .and_then(|segment| segment.rsplit_once('.'))
+        .map(|(_, ext)| ext)
+        .filter(|ext| {
+            !ext.is_empty() && ext.len() <= 8 && ext.chars().all(|ch| ch.is_ascii_alphanumeric())
+        })
+        .map_or_default(|ext| format!(".{ext}"));
+    format!("{}://{host}{port}/\u{2026}{extension}", url.scheme())
 }
 
 /// Longest page title shown in a window title, in characters.
@@ -253,17 +267,24 @@ mod tests {
     }
 
     #[test]
-    fn redacted_urls_keep_only_scheme_host_and_path() {
+    fn redacted_urls_drop_path_tokens() {
         assert_eq!(
-            redact_url("https://user:pw@app.slack.com:8443/client/T1?token=abc#msg-9"),
-            "https://app.slack.com:8443/client/T1"
+            redact_url("https://app.slack.com:8443/client/T1?x=1#msg-9"),
+            "https://app.slack.com:8443/\u{2026}"
+        );
+        // Token in a path segment never reaches the log (issue #16).
+        assert_eq!(
+            redact_url("https://x.org/reset/SECRETTOKEN123"),
+            "https://x.org/\u{2026}"
+        );
+        assert_eq!(
+            redact_url("https://x.org/files/report.pdf?sig=SECRET"),
+            "https://x.org/\u{2026}.pdf"
         );
         assert_eq!(redact_url("https://x.org"), "https://x.org/");
         assert_eq!(redact_url("mailto:alice@example.org?subject=hi"), "mailto:");
         assert_eq!(redact_url("data:text/html,secret"), "data:");
         assert_eq!(redact_url("blob:https://x.org/1"), "blob:");
         assert_eq!(redact_url("not a url ?q=secret"), "<invalid URL>");
-        let long = format!("https://x.org/{}", "a".repeat(500));
-        assert_eq!(redact_url(&long).len(), "https://x.org".len() + 200);
     }
 }

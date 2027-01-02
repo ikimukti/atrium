@@ -311,7 +311,7 @@ fn external_links_are_throttled_per_account() {
     ));
     let dropped = open(&mut core, 1);
     assert!(
-        matches!(dropped.as_slice(), [Effect::Log(line)] if line.contains("https://x.org/a:") && !line.contains("secret")),
+        matches!(dropped.as_slice(), [Effect::Log(line)] if line.contains("https://x.org/\u{2026}:") && !line.contains("secret")),
         "{dropped:?}"
     );
     core.handle(Input::Ui(UiCommand::Select { account: id(2) }));

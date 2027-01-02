@@ -223,7 +223,7 @@ fn element_clears_stale_session_lock_before_page_scripts() {
         script.starts_with("(()=>{try{for(const k of [\"react_sdk_session_lock_ping\""),
         "{script:.120}"
     );
-    assert!(script.contains(crate::NOTIFY_SHIM));
+    assert!(script.contains("ALLOWED_HOSTS") && !script.contains("__ATRIUM_NOTIFY"));
 }
 
 #[test]

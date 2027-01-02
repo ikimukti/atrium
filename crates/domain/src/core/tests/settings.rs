@@ -261,7 +261,7 @@ fn custom_css_injected_and_recreates() {
     });
     assert_eq!(destroys(&effects), vec![id(1)]);
     let script = &views(&effects)[0].0.init_script;
-    assert!(script.starts_with(crate::NOTIFY_SHIM));
+    assert!(script.contains("ALLOWED_HOSTS") && !script.contains("__ATRIUM_NOTIFY"));
     assert!(
         script.contains(r#"const css="body{content:\"</style>\\n\"}";"#),
         "{script}"
@@ -271,7 +271,7 @@ fn custom_css_injected_and_recreates() {
     let effects = update_account(&mut core, 1, |settings| {
         settings.custom_css = Some("  ".into());
     });
-    assert_eq!(views(&effects)[0].0.init_script, crate::NOTIFY_SHIM);
+    assert!(views(&effects)[0].0.init_script.contains("ALLOWED_HOSTS"));
     assert_eq!(core.account(id(1)).unwrap().settings.custom_css, None);
 }
 

@@ -19,7 +19,20 @@ pub(super) fn init_script(service: &ServiceDef, account: &Account, capture_probe
         script.push_str(&storage_cleaner(&service.clear_local_storage));
         script.push('\n');
     }
-    script.push_str(crate::NOTIFY_SHIM);
+    // Notification shim scoped to this account's hosts + mute state (#15).
+    let mut hosts = service.resolve_hosts(account.settings.instance.as_deref());
+    hosts.extend(account.settings.app_hosts.iter().cloned());
+    let shim = crate::NOTIFY_SHIM
+        .replace("__ATRIUM_NOTIFY_HOSTS__", &json_string_array(&hosts))
+        .replace(
+            "__ATRIUM_NOTIFY_MUTED__",
+            if account.settings.muted {
+                "true"
+            } else {
+                "false"
+            },
+        );
+    script.push_str(&shim);
     if capture_probe {
         script.push('\n');
         script.push_str(crate::CAPTURE_PROBE);

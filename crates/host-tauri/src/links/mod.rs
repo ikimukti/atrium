@@ -94,8 +94,11 @@ impl<R: Runtime> LinkPolicy<R> {
                 return NewWindowResponse::Deny;
             }
             NewWindowGate::Denied => {
-                self.logger
-                    .log(&format!("[{account}] new window {shown_url} -> denied"));
+                self.logger.log_event(
+                    account,
+                    "new-window-denied",
+                    &format!("[{account}] new window {shown_url} -> denied"),
+                );
                 return NewWindowResponse::Deny;
             }
             NewWindowGate::Open => {}

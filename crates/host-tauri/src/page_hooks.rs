@@ -13,7 +13,8 @@ use crate::links::{ViewPolicies, policy_of};
 use crate::{Feed, Logger};
 
 /// Camera, microphone and screen capture are granted only with `media_allowed`, else denied;
-/// everything else gets the engine's default handling.
+/// everything else (geolocation, ...) is denied too: a messenger needs none
+/// of it, and the engine default could grant it without asking (issue #10).
 fn permission_response(kind: PermissionKind, media_allowed: bool) -> PermissionResponse {
     match kind {
         PermissionKind::Camera | PermissionKind::Microphone | PermissionKind::DisplayCapture => {
@@ -23,7 +24,7 @@ fn permission_response(kind: PermissionKind, media_allowed: bool) -> PermissionR
                 PermissionResponse::Deny
             }
         }
-        _ => PermissionResponse::Default,
+        _ => PermissionResponse::Deny,
     }
 }
 
@@ -42,7 +43,11 @@ pub(crate) fn navigation_hook(
                 &format!("[{account}] navigation {}", redact_url(url.as_str())),
             );
         } else if url.scheme() == "mailto" {
-            logger.log(&format!("[{account}] mailto link -> mail app if allowed"));
+            logger.log_event(
+                account,
+                "mailto",
+                &format!("[{account}] mailto link -> mail app if allowed"),
+            );
             feed(Input::ExternalLink {
                 account,
                 url: url.to_string(),
@@ -75,9 +80,11 @@ pub(crate) fn permission_hook<R: Runtime>(
         let media_allowed =
             spec.media_allowed_at(policy_of(&policies, account).allow_media, page.as_ref());
         let response = permission_response(kind, media_allowed);
-        logger.log(&format!(
-            "[{account}] {what} permission {kind} at {host} -> {response:?}"
-        ));
+        logger.log_event(
+            account,
+            "permission",
+            &format!("[{account}] {what} permission {kind} at {host} -> {response:?}"),
+        );
         response
     }
 }
@@ -104,7 +111,7 @@ mod tests {
         }
         assert!(matches!(
             permission_response(PermissionKind::Geolocation, true),
-            PermissionResponse::Default
+            PermissionResponse::Deny
         ));
     }
 }

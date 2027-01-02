@@ -2,6 +2,7 @@
 //! and windows are gone, with retries while `WebKit` still holds the store, and at startup for
 //! stores no account owns any more.
 
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -27,6 +28,56 @@ const REMOVE_STORE_RETRY_DELAYS: [Duration; 3] = [
 /// store is deleted anyway (the retries below may still cover a slow close).
 const ACCOUNT_CLOSE_TIMEOUT: Duration = Duration::from_secs(5);
 const ACCOUNT_CLOSE_POLL: Duration = Duration::from_millis(100);
+/// Pause between retries of a data store deletion that already failed its
+/// fast retries; the pending marker on disk survives a restart meanwhile.
+const PENDING_RETRY_DELAY: Duration = Duration::from_secs(60);
+const PENDING_MARKER_FILE: &str = "pending-data-store-deletions.txt";
+
+fn pending_marker_path<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
+    app.path()
+        .app_data_dir()
+        .ok()
+        .map(|dir| dir.join(PENDING_MARKER_FILE))
+}
+
+/// Records `account` in the pending-deletion marker file (one UUID a line).
+fn mark_pending(path: &Path, account: Uuid) {
+    let mut ids = read_pending(path);
+    if !ids.contains(&account) {
+        ids.push(account);
+    }
+    write_pending(path, &ids);
+}
+
+fn clear_pending(path: &Path, account: Uuid) {
+    let ids: Vec<Uuid> = read_pending(path)
+        .into_iter()
+        .filter(|id| *id != account)
+        .collect();
+    write_pending(path, &ids);
+}
+
+fn read_pending(path: &Path) -> Vec<Uuid> {
+    std::fs::read_to_string(path)
+        .map(|text| {
+            text.lines()
+                .filter_map(|line| Uuid::parse_str(line.trim()).ok())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn write_pending(path: &Path, ids: &[Uuid]) {
+    if ids.is_empty() {
+        let _ = std::fs::remove_file(path);
+        return;
+    }
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let text: String = ids.iter().map(|id| format!("{id}\n")).collect();
+    let _ = fs_util::write_atomically(path, text.as_bytes(), 0o600);
+}
 
 /// Deletes the data store `store_id` of a removed account in the background, once the
 /// account's views and windows are closed.
@@ -40,7 +91,26 @@ pub(crate) fn delete_data_store<R: Runtime>(
     let account = Uuid::from_bytes(store_id);
     spawn_logged("remove-store", logger, move || {
         wait_until_account_closed(&app, account, &thread_logger);
-        remove_data_store_with_retries(&app, store_id, &thread_logger);
+        if !remove_data_store_with_retries(&app, store_id, &thread_logger) {
+            // Not silently forgotten until the next start (issue #18):
+            // persist a pending-deletion marker and keep retrying.
+            let marker = pending_marker_path(&app);
+            if let Some(path) = &marker {
+                mark_pending(path, account);
+            }
+            thread_logger.log(&format!(
+                "[{account}] data store deletion pending; will keep retrying"
+            ));
+            loop {
+                std::thread::sleep(PENDING_RETRY_DELAY);
+                if remove_data_store_with_retries(&app, store_id, &thread_logger) {
+                    if let Some(path) = &marker {
+                        clear_pending(path, account);
+                    }
+                    break;
+                }
+            }
+        }
     });
 }
 
@@ -71,7 +141,7 @@ fn remove_data_store_with_retries<R: Runtime>(
     app: &AppHandle<R>,
     store_id: [u8; 16],
     logger: &Logger,
-) {
+) -> bool {
     let store = Uuid::from_bytes(store_id);
     let mut result = native::remove_data_store(app, store_id);
     for delay in REMOVE_STORE_RETRY_DELAYS {
@@ -86,10 +156,16 @@ fn remove_data_store_with_retries<R: Runtime>(
         result = native::remove_data_store(app, store_id);
     }
     match result {
-        Ok(()) => logger.log(&format!("deleted data store {store}")),
-        Err(error) => logger.log(&format!(
-            "giving up deleting data store {store}: {error} (removed again at the next start)"
-        )),
+        Ok(()) => {
+            logger.log(&format!("deleted data store {store}"));
+            true
+        }
+        Err(error) => {
+            logger.log(&format!(
+                "cannot delete data store {store} yet: {error} (pending, will retry)"
+            ));
+            false
+        }
     }
 }
 
@@ -172,5 +248,21 @@ mod tests {
             &current,
             popup.iter().map(String::as_str)
         ));
+    }
+
+    #[test]
+    fn pending_marker_roundtrip() {
+        let dir = std::env::temp_dir().join(format!("atrium-pending-{}", Uuid::new_v4()));
+        let path = dir.join(PENDING_MARKER_FILE);
+        let (a, b) = (Uuid::from_u128(1), Uuid::from_u128(2));
+        mark_pending(&path, a);
+        mark_pending(&path, b);
+        mark_pending(&path, a);
+        assert_eq!(read_pending(&path), vec![a, b]);
+        clear_pending(&path, a);
+        assert_eq!(read_pending(&path), vec![b]);
+        clear_pending(&path, b);
+        assert!(!path.exists());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

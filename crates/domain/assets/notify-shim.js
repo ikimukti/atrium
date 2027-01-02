@@ -5,8 +5,20 @@
   // Bounded until the next drain (every second): a page cannot pile up notifications.
   const MAX_QUEUED = 50;
   const q = [], live = new Map();
+  // Filled in by the core per account (issue #15): notifications are only
+  // granted on the service's own/app hosts, and never while muted. Any
+  // other origin gets 'denied' and its notifications are dropped.
+  const ALLOWED_HOSTS = __ATRIUM_NOTIFY_HOSTS__;
+  const MUTED = __ATRIUM_NOTIFY_MUTED__;
+  const allowedHere = () => !MUTED && ALLOWED_HOSTS.some((pattern) => {
+    const host = location.hostname.toLowerCase();
+    return pattern.startsWith('*.')
+      ? host === pattern.slice(2) || host.endsWith(pattern.slice(1))
+      : host === pattern;
+  });
   let seq = 0;
   const push = (title, o, obj) => {
+    if (!allowedHere()) return;
     const id = ++seq;
     if (obj) live.set(id, obj);
     if (q.length >= MAX_QUEUED) live.delete(q.shift().id);
@@ -15,8 +27,8 @@
   class N extends EventTarget {
     constructor(title, o = {}) { super(); this.title = title; this.body = o.body || ''; this.tag = o.tag || ''; this.onclick = null; push(title, o, this); }
     close() {}
-    static get permission() { return 'granted'; }
-    static requestPermission(cb) { if (cb) cb('granted'); return Promise.resolve('granted'); }
+    static get permission() { return allowedHere() ? 'granted' : 'denied'; }
+    static requestPermission(cb) { const p = allowedHere() ? 'granted' : 'denied'; if (cb) cb(p); return Promise.resolve(p); }
   }
   // Not writable/configurable: tauri-plugin-notification injects its own window.Notification into
   // every webview (calling IPC that service pages may not use). Whichever script runs later, ours wins.

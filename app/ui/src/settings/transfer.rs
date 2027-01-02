@@ -33,13 +33,13 @@ pub(super) fn TransferSection(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
     view! {
         <h2>"Export and import"</h2>
         <div class="form">
-            <Row label="Export" hint="Everything: the accounts, the settings and the services. Settings: the same without the accounts. Logins are not included.">
+            <Row label="Export" hint="Everything: the accounts, the settings and the services. Settings: the same without the accounts. Logins are not included. The export file is plaintext: store it like a password.">
                 <div class="actions">
                     {transfer_button("Export everything\u{2026}", "btn", TransferCommand::Export(TransferScope::Full), never)}
                     {transfer_button("Export settings\u{2026}", "btn", TransferCommand::Export(TransferScope::Settings), never)}
                 </div>
             </Row>
-            <Row label="Import" hint="Everything: only without accounts; Atrium restarts and you log in again. Settings: your accounts stay, custom services are updated or added.">
+            <Row label="Import" hint="Everything: only without accounts; Atrium restarts and you log in again. Settings: your accounts stay, custom services are updated or added. Imported poll JavaScript and custom CSS are removed for safety; review and re-add them deliberately.">
                 <div class="actions">
                     {transfer_button("Import everything\u{2026}", "btn danger", TransferCommand::Import(TransferScope::Full), has_accounts)}
                     {transfer_button("Import settings\u{2026}", "btn danger", TransferCommand::Import(TransferScope::Settings), never)}

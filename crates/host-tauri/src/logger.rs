@@ -65,6 +65,9 @@ impl LogFile {
 pub(crate) struct Logger {
     file: Option<Arc<LogFile>>,
     navigation_limit: Arc<Mutex<RateLimiter<Uuid>>>,
+    /// Permission/mailto/denied-window lines a page can trigger at will:
+    /// same budget as navigation, keyed per account and kind (issue #17).
+    event_limit: Arc<Mutex<RateLimiter<(Uuid, &'static str)>>>,
 }
 
 impl Logger {
@@ -72,6 +75,10 @@ impl Logger {
         Logger {
             file: path.map(|path| Arc::new(LogFile::new(path, LOG_ROTATE_BYTES))),
             navigation_limit: Arc::new(Mutex::new(RateLimiter::new(
+                NAVIGATION_LINES_PER_WINDOW,
+                NAVIGATION_WINDOW_MS,
+            ))),
+            event_limit: Arc::new(Mutex::new(RateLimiter::new(
                 NAVIGATION_LINES_PER_WINDOW,
                 NAVIGATION_WINDOW_MS,
             ))),
@@ -111,6 +118,16 @@ impl Logger {
     /// Logs a navigation line of `account` unless it exceeded its navigation line budget.
     pub(crate) fn log_navigation(&self, account: Uuid, message: &str) {
         let allowed = lock_ignoring_poison(&self.navigation_limit).allow(account, now_ms());
+        if allowed {
+            self.log(message);
+        }
+    }
+
+    /// Logs a page-triggerable event line (permission, mailto, denied
+    /// window) unless `account` exceeded its budget for `kind` (#17), so a
+    /// hostile page cannot flood the log and rotate away older evidence.
+    pub(crate) fn log_event(&self, account: Uuid, kind: &'static str, message: &str) {
+        let allowed = lock_ignoring_poison(&self.event_limit).allow((account, kind), now_ms());
         if allowed {
             self.log(message);
         }
