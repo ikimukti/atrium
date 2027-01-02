@@ -12,8 +12,9 @@ steps:
   - name: fmt-clippy-test-pure-crates
     # Official Rust image; rustup honours rust-toolchain.toml (pinned channel
     # plus clippy/rustfmt components) on first cargo invocation.
-    image: rust:1-bookworm
+    image: rust:1.100.1-bookworm
     commands:
       - cargo fmt --all --check
+      - bash -n scripts/check.sh scripts/linux-check.sh scripts/check-appimage.sh
       - cargo clippy -p protocol -p domain -p store-fs -p fs-util --all-targets --locked -- -D warnings
       - cargo test -p protocol -p domain -p store-fs -p fs-util --locked

@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   release:
-    uses: dfuchss/actions/.github/workflows/tauri-build.yml@main
+    uses: dfuchss/actions/.github/workflows/tauri-build.yml@9d8a22a46408593664a099562a372e055294605b # main 2027-01-02
     permissions:
       contents: write
     with:

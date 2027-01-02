@@ -14,5 +14,6 @@ permissions:
 
 jobs:
   wiki:
-    uses: dfuchss/actions/.github/workflows/docs.yml@main
-    secrets: inherit
+    uses: dfuchss/actions/.github/workflows/docs.yml@9d8a22a46408593664a099562a372e055294605b # main 2027-01-02
+    secrets:
+      PAT_TOKEN: ${{ secrets.PAT_TOKEN }}

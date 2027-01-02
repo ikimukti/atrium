@@ -8,7 +8,7 @@ How to build and check Atrium quickly. The details are in the wiki: [Building](h
 - On Linux the WebKitGTK and GTK development packages, on Windows the Microsoft C++ Build Tools and Git Bash: see [Building](https://github.com/dfuchss/atrium/wiki/Building).
 
 ```sh
-cargo install trunk tauri-cli --locked
+cargo install trunk@0.22.2 tauri-cli@2.13.0 --locked  # versi sama dengan CI (docs/Checks.md)
 ```
 
 ## Build and run

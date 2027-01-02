@@ -124,3 +124,64 @@ pub enum TransferScope {
     /// The same without the accounts.
     Settings,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn round_trip<T>(value: &T)
+    where
+        T: serde::Serialize + serde::de::DeserializeOwned + PartialEq + std::fmt::Debug,
+    {
+        let json = serde_json::to_string(value).expect("serialize");
+        let back: T = serde_json::from_str(&json).expect("deserialize");
+        assert_eq!(&back, value, "round-trip via {json}");
+    }
+
+    #[test]
+    fn ui_commands_round_trip() {
+        let account = Uuid::nil();
+        for command in [
+            UiCommand::Select { account },
+            UiCommand::AddAccount {
+                service: "example".into(),
+                label: "Example".into(),
+                instance: None,
+            },
+            UiCommand::Move { account, delta: -1 },
+            UiCommand::SetMuted {
+                account,
+                muted: true,
+            },
+            UiCommand::SetDialog { open: true },
+            UiCommand::UpdateSettings {
+                settings: AppSettings::default(),
+            },
+            UiCommand::RemoveCustomService {
+                id: "custom-1".into(),
+            },
+            UiCommand::OpenServicesFolder,
+            UiCommand::OpenProjectPage,
+        ] {
+            round_trip(&command);
+        }
+    }
+
+    #[test]
+    fn transfer_commands_round_trip() {
+        for command in [
+            TransferCommand::Export(TransferScope::Full),
+            TransferCommand::Export(TransferScope::Settings),
+            TransferCommand::Import(TransferScope::Full),
+            TransferCommand::Import(TransferScope::Settings),
+        ] {
+            round_trip(&command);
+        }
+    }
+
+    #[test]
+    fn ui_command_tag_is_snake_case() {
+        let json = serde_json::to_string(&UiCommand::OpenProjectPage).expect("serialize");
+        assert_eq!(json, r#"{"type":"open_project_page"}"#);
+    }
+}
