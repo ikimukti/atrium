@@ -143,7 +143,7 @@ pub(crate) fn ErrorNote(#[prop(into)] message: Signal<Option<String>>) -> impl I
     move || {
         message
             .get()
-            .map(|message| view! { <div class="note error">{message}</div> })
+            .map(|message| view! { <div class="note error" role="alert">{message}</div> })
     }
 }
 

@@ -32,3 +32,20 @@ umum sebaiknya juga diajukan ke upstream agar semua pengguna kebagian.
 - Issue dan PR memakai template di `.github/ISSUE_TEMPLATE/` dan
   `.github/pull_request_template.md`; temuan wajib disertai bukti yang bisa
   dicek ulang.
+
+## Sinkronisasi upstream & branch samping
+
+- Ritme sync: periksa `dfuchss/atrium` minimal sebulan sekali dan
+  sebelum rilis apa pun; sync lewat PR khusus dari upstream, pertahankan
+  commit fork (tata kelola/CI), jalankan CI Woodpecker sesudahnya, dan
+  catat angka ahead/behind di PR. Per 2027-01-02: fork ahead 6 /
+  behind 15 dari upstream — sync belum dikerjakan, menunggu keputusan
+  pemilik soal identitas rilis (issue #2) agar tidak mengunci arah fork.
+- Branch samping lama (audit 2027-01-02, semuanya diverged tanpa PR):
+  `dev-release-gate` (ahead 2/behind 10), `fork-aman-ikimukti`
+  (5/6, berisi mode fork-aman + layanan bawaan — kandidat PR/rebase),
+  `linux-webview-placement` (1/16), `rust-toolchain` (1/12, isinya
+  sudah di main), `self-update-library` (2/16), `shared-ci` (1/11,
+  isinya sudah di main). `delete_branch_on_merge` sudah aktif.
+  Penghapusan branch yang superseded = keputusan pemilik sesudah isi
+  uniknya dicek; jangan hapus sepihak.

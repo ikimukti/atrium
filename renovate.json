@@ -1,36 +1,74 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": [
+    "config:recommended"
+  ],
   "minimumReleaseAge": "7 days",
   "packageRules": [
     {
-      "description": "Automerge non-major updates",
-      "matchUpdateTypes": ["minor", "patch"],
+      "description": "Automerge patch updates only; minor needs review (no cargo-audit gate yet)",
+      "matchUpdateTypes": [
+        "patch"
+      ],
       "automerge": true
     },
     {
+      "description": "Sensitive crates (Tauri/updater/webview) always manual review",
+      "matchDatasources": [
+        "crate"
+      ],
+      "matchPackageNames": [
+        "tauri",
+        "tauri-build",
+        "tauri-self-update",
+        "wry",
+        "tao"
+      ],
+      "automerge": false
+    },
+    {
       "description": "The Linux runners stay on the oldest supported Ubuntu LTS: the AppImage needs at least the build machine's glibc",
-      "matchDatasources": ["github-runners"],
-      "matchDepNames": ["ubuntu"],
+      "matchDatasources": [
+        "github-runners"
+      ],
+      "matchDepNames": [
+        "ubuntu"
+      ],
       "enabled": false
     },
     {
       "description": "The GTK and WebKitGTK bindings must match the versions Tauri (tao, wry) uses; they are updated with Tauri",
-      "matchDatasources": ["crate"],
-      "matchPackageNames": ["gtk", "webkit2gtk"],
+      "matchDatasources": [
+        "crate"
+      ],
+      "matchPackageNames": [
+        "gtk",
+        "webkit2gtk"
+      ],
       "enabled": false
     },
     {
       "description": "The Windows bindings must match the version Tauri (wry) uses; they are updated with Tauri",
-      "matchDatasources": ["crate"],
-      "matchPackageNames": ["windows", "webview2-com"],
+      "matchDatasources": [
+        "crate"
+      ],
+      "matchPackageNames": [
+        "windows",
+        "webview2-com"
+      ],
       "enabled": false
     },
     {
       "description": "zbus 6 dropped the blocking API that the Linux resume and icon code uses; stay on 5.x",
-      "matchDatasources": ["crate"],
-      "matchPackageNames": ["zbus"],
-      "matchUpdateTypes": ["major"],
+      "matchDatasources": [
+        "crate"
+      ],
+      "matchPackageNames": [
+        "zbus"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
       "enabled": false
     }
   ]

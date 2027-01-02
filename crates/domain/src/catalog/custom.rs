@@ -61,6 +61,21 @@ fn is_web_url_template(url: &str) -> bool {
     })
 }
 
+/// True if the URL template is plaintext HTTP to a non-localhost host:
+/// login/cookies/messages can be intercepted on the network, so the UI
+/// must warn (or require explicit opt-in) before saving such a service.
+/// Localhost/loopback stays allowed for self-hosted development.
+pub(crate) fn is_plaintext_http(url: &str) -> bool {
+    let probe = url.trim().replace(INSTANCE_PLACEHOLDER, "example");
+    url::Url::parse(&probe).is_ok_and(|parsed| {
+        parsed.scheme() == "http"
+            && !matches!(
+                parsed.host_str(),
+                Some("localhost" | "127.0.0.1" | "::1" | "[::1]")
+            )
+    })
+}
+
 /// [`custom_service_base_id`] of `name`, unique among `taken`.
 pub(crate) fn custom_service_id(name: &str, taken: impl Fn(&str) -> bool) -> String {
     let base = custom_service_base_id(name);
@@ -179,5 +194,15 @@ mod tests {
             normalize_custom(&service).unwrap().color,
             DEFAULT_CUSTOM_COLOR
         );
+    }
+
+    #[test]
+    fn plaintext_http_detection() {
+        assert!(is_plaintext_http("http://example.org/chat"));
+        assert!(is_plaintext_http("http://{instance}.example.org"));
+        assert!(!is_plaintext_http("https://example.org/chat"));
+        assert!(!is_plaintext_http("http://localhost:8080/chat"));
+        assert!(!is_plaintext_http("http://127.0.0.1:8080/chat"));
+        assert!(!is_plaintext_http("bukan url"));
     }
 }

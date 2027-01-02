@@ -9,6 +9,9 @@ platform (see [Releasing](https://github.com/dfuchss/atrium/wiki/Releasing#chang
 
 ## [Unreleased]
 
+- Accessibility: account/tool buttons get aria-labels (unread/muted/sleeping), error notes use role=alert, stronger text contrast, reduced-motion support.
+- Domain: plaintext-HTTP custom service detection helper with tests (UI warning wiring pending).
+
 ### Fixed
 
 #### All platforms

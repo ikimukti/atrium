@@ -70,6 +70,14 @@ fn AccountButton(snapshot: ReadSignal<Snapshot>, drag: DragState, id: Uuid) -> i
             class:disabled=move || account.get().is_some_and(|account| !account.settings.enabled)
             class:hibernated=move || account.get().is_some_and(|account| account.settings.enabled && account.hibernated)
             title=move || account.get().map_or_default(|account| format!("{} \u{2013} {}", account.service_name, account.settings.label))
+            aria-label=move || account.get().map_or_default(|account| {
+                let mut label = format!("{} \u{2013} {}", account.service_name, account.settings.label);
+                if account.unread > 0 { label.push_str(&format!(", {} unread", account.unread)); }
+                if account.settings.muted { label.push_str(", muted"); }
+                if account.settings.enabled && account.hibernated { label.push_str(", sleeping"); }
+                label
+            })
+            aria-current=move || if active() { "true" } else { "false" }
             data-id=id.to_string()
             draggable="false"
             class:dragged=move || drag.preview.get().is_some_and(|preview| preview.account == id)
@@ -101,8 +109,8 @@ fn AccountButton(snapshot: ReadSignal<Snapshot>, drag: DragState, id: Uuid) -> i
                         Badge::NormalDot => view! { <span class="dot"></span> }.into_any(),
                         Badge::None => ().into_any(),
                     })}
-                    {muted.then(|| view! { <span class="mute-mark">"\u{1F507}"</span> })}
-                    {hibernated.then(|| view! { <span class="moon-mark" title="Sleeping">"\u{1F319}"</span> })}
+                    {muted.then(|| view! { <span class="mute-mark" aria-hidden="true">"\u{1F507}"</span> })}
+                    {hibernated.then(|| view! { <span class="moon-mark" aria-hidden="true" title="Sleeping">"\u{1F319}"</span> })}
                 }
             })}
         </button>
@@ -119,11 +127,12 @@ fn SidebarTools(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
     });
     view! {
         <div class="bottom">
-            <button class="tool" title="Add account" on:click=move |_| open_dialog(Tab::Accounts, true)><Icon svg=ICON_PLUS /></button>
+            <button class="tool" title="Add account" aria-label="Add account" on:click=move |_| open_dialog(Tab::Accounts, true)><Icon svg=ICON_PLUS /></button>
             <button
                 class="tool"
                 class:update=move || has_update.get()
                 title=move || if has_update.get() { "Settings \u{2013} update available" } else { "Settings" }
+                aria-label=move || if has_update.get() { "Settings, update available" } else { "Settings" }
                 on:click=move |_| open_dialog(if has_update.get_untracked() { Tab::About } else { Tab::General }, false)
             >
                 <Icon svg=ICON_GEAR />
@@ -132,6 +141,8 @@ fn SidebarTools(snapshot: ReadSignal<Snapshot>) -> impl IntoView {
                 class="tool"
                 class:on=move || dnd.get()
                 title=move || if dnd.get() { "Do not disturb: on" } else { "Do not disturb: off" }
+                aria-label=move || if dnd.get() { "Do not disturb: on" } else { "Do not disturb: off" }
+                aria-pressed=move || if dnd.get() { "true" } else { "false" }
                 on:click=move |_| send_command(UiCommand::SetDnd { enabled: !dnd.get_untracked() })
             >
                 {move || view! { <Icon svg=if dnd.get() { ICON_BELL_OFF } else { ICON_BELL } /> }}

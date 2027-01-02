@@ -1,7 +1,7 @@
 :root {
   color-scheme: light dark;
-  --bg: #f1f2f4; --panel: #ffffff; --fg: #1c1e21; --sub: #6b7280; --line: #d9dce1;
-  --accent: #3b82f6; --danger: #dc2626; --ok: #16a34a; --hover: rgba(0,0,0,.07);
+  --bg: #f1f2f4; --panel: #ffffff; --fg: #1c1e21; --sub: #4b5563; --line: #d9dce1;
+  --accent: #1d4ed8; --danger: #b91c1c; --ok: #15803d; --hover: rgba(0,0,0,.07);
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -196,3 +196,7 @@ body:has(.script-dialog) { background: var(--panel); }
 .script-dialog .check { user-select: none; }
 .script-dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .script-dialog .actions .btn { min-width: 80px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
